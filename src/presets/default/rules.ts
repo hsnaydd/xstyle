@@ -154,25 +154,11 @@ export function buildDefaultRuleGroups<const T extends Theme>(theme: T) {
         values: ['auto', '1/-1'],
       },
     },
+    // Order matters: classes share one specificity, so the later rule wins. Each
+    // family runs from broad to narrow — shorthand, axis, side.
     spacing: {
       margin: {
         property: 'margin',
-        values: toNamedValues(marginTokens),
-      },
-      'margin-top': {
-        property: 'margin-top',
-        values: toNamedValues(marginTokens),
-      },
-      'margin-bottom': {
-        property: 'margin-bottom',
-        values: toNamedValues(marginTokens),
-      },
-      'margin-left': {
-        property: 'margin-left',
-        values: toNamedValues(marginTokens),
-      },
-      'margin-right': {
-        property: 'margin-right',
         values: toNamedValues(marginTokens),
       },
       'margin-inline': {
@@ -183,24 +169,24 @@ export function buildDefaultRuleGroups<const T extends Theme>(theme: T) {
         property: 'margin-block',
         values: toNamedValues(marginTokens),
       },
+      'margin-top': {
+        property: 'margin-top',
+        values: toNamedValues(marginTokens),
+      },
+      'margin-right': {
+        property: 'margin-right',
+        values: toNamedValues(marginTokens),
+      },
+      'margin-bottom': {
+        property: 'margin-bottom',
+        values: toNamedValues(marginTokens),
+      },
+      'margin-left': {
+        property: 'margin-left',
+        values: toNamedValues(marginTokens),
+      },
       padding: {
         property: 'padding',
-        values: toNamedValues(spaceTokens),
-      },
-      'padding-top': {
-        property: 'padding-top',
-        values: toNamedValues(spaceTokens),
-      },
-      'padding-bottom': {
-        property: 'padding-bottom',
-        values: toNamedValues(spaceTokens),
-      },
-      'padding-left': {
-        property: 'padding-left',
-        values: toNamedValues(spaceTokens),
-      },
-      'padding-right': {
-        property: 'padding-right',
         values: toNamedValues(spaceTokens),
       },
       'padding-inline': {
@@ -209,6 +195,22 @@ export function buildDefaultRuleGroups<const T extends Theme>(theme: T) {
       },
       'padding-block': {
         property: 'padding-block',
+        values: toNamedValues(spaceTokens),
+      },
+      'padding-top': {
+        property: 'padding-top',
+        values: toNamedValues(spaceTokens),
+      },
+      'padding-right': {
+        property: 'padding-right',
+        values: toNamedValues(spaceTokens),
+      },
+      'padding-bottom': {
+        property: 'padding-bottom',
+        values: toNamedValues(spaceTokens),
+      },
+      'padding-left': {
+        property: 'padding-left',
         values: toNamedValues(spaceTokens),
       },
       gap: {
