@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.3.0](https://github.com/hsnaydd/xstyle/compare/v0.2.0...v0.3.0) (2026-12-16)
+
+
+### ⚠ BREAKING CHANGES
+
+* when `css()` merges an array, `undefined` keeps the earlier value instead of removing it, and a later shorthand removes the longhands it covers.
+
+### Features
+
+* add merge() for style declarations ([1905c15](https://github.com/hsnaydd/xstyle/commit/1905c15829318e051554ac3ccb3318500e87fb2c))
+
+
+### Bug Fixes
+
+* drop the development checks from production bundles ([6c2a3cf](https://github.com/hsnaydd/xstyle/commit/6c2a3cf626e878076d166642891dff63011c85a2))
+* order margin and padding rules from broad to narrow ([cba5ac2](https://github.com/hsnaydd/xstyle/commit/cba5ac2de2702f649df529c82a6b15ce0b0839cf))
+* run development warnings in the browser ([85f62c6](https://github.com/hsnaydd/xstyle/commit/85f62c625f1542668b92ebe91b62234ccd181c6b))
+
 ## [0.2.0](https://github.com/hsnaydd/xstyle/compare/v0.1.0...v0.2.0) (2026-11-26)
 
 
