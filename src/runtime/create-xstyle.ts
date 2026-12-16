@@ -9,8 +9,8 @@ import type { DeclarationInput } from './merge-declarations';
 
 // This file must stay isomorphic — it ships to the browser, and the tsconfig
 // deliberately loads no DOM/Node globals. `process` may not exist at all
-// (guarded below); `console` exists in every runtime we target.
-declare const process: { env?: { NODE_ENV?: string } } | undefined;
+// (handled in `isDevelopment`); `console` exists in every runtime we target.
+declare const process: { env: { NODE_ENV?: string } };
 declare const console: { warn: (message: string) => void };
 
 export interface XStyle<C extends XStyleUserConfig> {
@@ -24,6 +24,20 @@ export interface XStyle<C extends XStyleUserConfig> {
   merge: (
     ...declarations: ReadonlyArray<DeclarationInput<XStyleDeclarationFor<C>>>
   ) => XStyleDeclarationFor<C>;
+}
+
+/**
+ * Bundlers replace the exact text `process.env.NODE_ENV`, and browsers have no
+ * `process`. A `typeof process` guard or `env?.` would therefore turn the checks
+ * off in every browser build. Where nothing replaces it and `process` is
+ * missing, the read throws and the checks stay off.
+ */
+function isDevelopment(): boolean {
+  try {
+    return process.env.NODE_ENV !== 'production';
+  } catch {
+    return false;
+  }
 }
 
 interface DevState {
@@ -66,7 +80,7 @@ export function createXStyle<const C extends XStyleUserConfig>(config: C): XStyl
     hashSalt: config.hashSalt ?? '',
   } as const;
 
-  const isDev = typeof process !== 'undefined' && process.env?.NODE_ENV !== 'production';
+  const isDev = isDevelopment();
   let devState: DevState | null = null;
   const warned = new Set<string>();
 
