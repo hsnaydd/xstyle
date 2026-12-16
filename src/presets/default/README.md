@@ -75,19 +75,19 @@ tokens (or none), it never errors.
 | Rule             | CSS property     | Theme scale | Extra values | Responsive |
 | ---------------- | ---------------- | ----------- | ------------ | ---------- |
 | `margin`         | `margin`         | `space`     | `0`, `auto`  |            |
-| `margin-top`     | `margin-top`     | `space`     | `0`, `auto`  |            |
-| `margin-bottom`  | `margin-bottom`  | `space`     | `0`, `auto`  |            |
-| `margin-left`    | `margin-left`    | `space`     | `0`, `auto`  |            |
-| `margin-right`   | `margin-right`   | `space`     | `0`, `auto`  |            |
 | `margin-inline`  | `margin-inline`  | `space`     | `0`, `auto`  |            |
 | `margin-block`   | `margin-block`   | `space`     | `0`, `auto`  |            |
+| `margin-top`     | `margin-top`     | `space`     | `0`, `auto`  |            |
+| `margin-right`   | `margin-right`   | `space`     | `0`, `auto`  |            |
+| `margin-bottom`  | `margin-bottom`  | `space`     | `0`, `auto`  |            |
+| `margin-left`    | `margin-left`    | `space`     | `0`, `auto`  |            |
 | `padding`        | `padding`        | `space`     | `0`          |            |
-| `padding-top`    | `padding-top`    | `space`     | `0`          |            |
-| `padding-bottom` | `padding-bottom` | `space`     | `0`          |            |
-| `padding-left`   | `padding-left`   | `space`     | `0`          |            |
-| `padding-right`  | `padding-right`  | `space`     | `0`          |            |
 | `padding-inline` | `padding-inline` | `space`     | `0`          |            |
 | `padding-block`  | `padding-block`  | `space`     | `0`          |            |
+| `padding-top`    | `padding-top`    | `space`     | `0`          |            |
+| `padding-right`  | `padding-right`  | `space`     | `0`          |            |
+| `padding-bottom` | `padding-bottom` | `space`     | `0`          |            |
+| `padding-left`   | `padding-left`   | `space`     | `0`          |            |
 | `gap`            | `gap`            | `space`     | `0`          | ✅         |
 | `row-gap`        | `row-gap`        | `space`     | `0`          |            |
 | `column-gap`     | `column-gap`     | `space`     | `0`          |            |

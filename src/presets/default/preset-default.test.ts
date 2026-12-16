@@ -76,6 +76,31 @@ describe('presetDefault', () => {
     expect(Object.keys(presetDefault({ theme }).rules)).toHaveLength(70);
   });
 
+  // Every class has the same specificity, so the later rule wins: a narrower
+  // property has to come after every broader one that covers it.
+  it.each([
+    ['margin', ['margin-inline', 'margin-block']],
+    ['margin-inline', ['margin-left', 'margin-right']],
+    ['margin-block', ['margin-top', 'margin-bottom']],
+    ['padding', ['padding-inline', 'padding-block']],
+    ['padding-inline', ['padding-left', 'padding-right']],
+    ['padding-block', ['padding-top', 'padding-bottom']],
+    ['gap', ['row-gap', 'column-gap']],
+    ['overflow', ['overflow-x', 'overflow-y']],
+    ['flex', ['flex-grow', 'flex-shrink', 'flex-basis']],
+    ['border', ['border-top', 'border-right', 'border-bottom', 'border-left', 'border-color']],
+  ])('generates %s before the narrower %j', (broad, narrower) => {
+    const css = generateCSS(
+      resolveConfig({ theme, presets: [presetDefault({ theme })], classNames: 'readable' }),
+    );
+    const broadEnd = css.lastIndexOf(`{${broad}:`, css.indexOf('@media'));
+
+    expect(broadEnd).toBeGreaterThan(-1);
+    for (const property of narrower) {
+      expect(css.indexOf(`{${property}:`)).toBeGreaterThan(broadEnd);
+    }
+  });
+
   it('drops whole groups via excludeGroups', () => {
     const { rules } = presetDefault({ theme, excludeGroups: ['spacing'] });
 
