@@ -223,7 +223,10 @@ css({ display: 'flex' }); // base class
 css({ '@md': { display: 'block' } }); // mobile-first: applies at md and up
 css({ display: isOpen && 'flex' }); // false / null / undefined are skipped
 css([base, override]); // later objects win per property
+css({ paddingInline: '16', paddingLeft: '8' }); // the narrower property wins: the left padding is 8
 ```
+
+The order of the properties inside a declaration doesn't matter: the order of the rules in the generated CSS decides. The default preset puts the broader property first; rules you add in the config come after the preset's.
 
 ### Merging declarations
 
@@ -242,6 +245,10 @@ css(styles); // the same classes as css([…])
 - **Falsy declarations are skipped.**
 
 In development, `css()` validates keys against the config and warns once per unknown key without emitting a class. In production the derivation runs unchecked — the type system already guards the inputs.
+
+## Upgrading
+
+See the [migration guide](MIGRATION.md) for the breaking changes in each version and how to adapt to them.
 
 ## Development
 
