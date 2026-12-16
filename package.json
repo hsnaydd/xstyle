@@ -30,7 +30,7 @@
     "node": "^22.22.0 || >=24"
   },
   "bin": {
-    "xstyle": "./bin/xstyle.mjs"
+    "xstyle": "bin/xstyle.mjs"
   },
   "main": "dist/index.cjs",
   "module": "dist/index.js",
