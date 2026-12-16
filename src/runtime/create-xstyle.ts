@@ -1,9 +1,11 @@
 import { resolveConfig } from '../config/resolve-config';
 import { makeClassName, makeKey } from '../shared/class-name';
 import hyphenateStyleName from './hyphenate-style-name';
+import { mergeDeclarations } from './merge-declarations';
 
 import type { XStyleUserConfig } from '../config/types';
 import type { XStyleDeclarationFor } from '../infer/declaration';
+import type { DeclarationInput } from './merge-declarations';
 
 // This file must stay isomorphic — it ships to the browser, and the tsconfig
 // deliberately loads no DOM/Node globals. `process` may not exist at all
@@ -12,35 +14,16 @@ declare const process: { env?: { NODE_ENV?: string } } | undefined;
 declare const console: { warn: (message: string) => void };
 
 export interface XStyle<C extends XStyleUserConfig> {
-  css: (arg: XStyleDeclarationFor<C> | ReadonlyArray<XStyleDeclarationFor<C>>) => string;
-}
-
-function isBreakpointBlock(property: string, value: unknown): value is Record<string, unknown> {
-  return (
-    property.startsWith('@') && typeof value === 'object' && value !== null && !Array.isArray(value)
-  );
-}
-
-// Later declarations win per property. A breakpoint block counts as a set of
-// properties, not one value: two `@md` blocks merge key by key instead of the
-// later one replacing the earlier one wholesale.
-function mergeDeclarations(
-  declarations: ReadonlyArray<Record<string, unknown>>,
-): Record<string, unknown> {
-  const merged: Record<string, unknown> = {};
-
-  for (const declaration of declarations) {
-    for (const [property, value] of Object.entries(declaration)) {
-      const previous = merged[property];
-
-      merged[property] =
-        isBreakpointBlock(property, value) && isBreakpointBlock(property, previous)
-          ? { ...previous, ...value }
-          : value;
-    }
-  }
-
-  return merged;
+  css: (
+    arg: XStyleDeclarationFor<C> | ReadonlyArray<DeclarationInput<XStyleDeclarationFor<C>>>,
+  ) => string;
+  /**
+   * Merges declarations by the same rules as `css([a, b])`, but returns a
+   * declaration, so the result can be passed on to another component.
+   */
+  merge: (
+    ...declarations: ReadonlyArray<DeclarationInput<XStyleDeclarationFor<C>>>
+  ) => XStyleDeclarationFor<C>;
 }
 
 interface DevState {
@@ -160,13 +143,13 @@ export function createXStyle<const C extends XStyleUserConfig>(config: C): XStyl
     return classes.join(' ');
   }
 
-  function css(arg: XStyleDeclarationFor<C> | ReadonlyArray<XStyleDeclarationFor<C>>): string {
-    const declaration = Array.isArray(arg)
-      ? mergeDeclarations(arg as ReadonlyArray<Record<string, unknown>>)
-      : arg;
+  const css: XStyle<C>['css'] = (arg) =>
+    generateClasses(Array.isArray(arg) ? mergeDeclarations(arg) : (arg as Record<string, unknown>));
 
-    return generateClasses(declaration as Record<string, unknown>);
-  }
+  const merge: XStyle<C>['merge'] = (...declarations) =>
+    mergeDeclarations(
+      declarations as ReadonlyArray<DeclarationInput<Record<string, unknown>>>,
+    ) as XStyleDeclarationFor<C>;
 
-  return { css };
+  return { css, merge };
 }

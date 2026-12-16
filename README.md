@@ -95,7 +95,7 @@ Then create the runtime somewhere central and use it:
 import { createXStyle } from '@hsnaydd/xstyle';
 import config from '../xstyle.config';
 
-export const { css } = createXStyle(config);
+export const { css, merge } = createXStyle(config);
 ```
 
 Every style name, token, and breakpoint in `css()` is inferred from your config — typos are compile errors, including breakpoint names in `responsive` lists.
@@ -225,12 +225,21 @@ css({ display: isOpen && 'flex' }); // false / null / undefined are skipped
 css([base, override]); // later objects win per property
 ```
 
-When merging an array, breakpoint blocks merge per property too — they don't replace each other wholesale:
+### Merging declarations
+
+`merge()` takes declarations and returns one, so a component can combine its own styles with the consumer's and pass the result on. `css([a, b])` merges by the same rules and returns class names:
 
 ```ts
-css([{ '@md': { display: 'flex' } }, { '@md': { gap: '16' } }]);
-// → display@md AND gap@md both apply
+const styles = merge({ padding: '16', '@md': { display: 'flex' } }, isCompact && compact, xstyle);
+
+css(styles); // the same classes as css([…])
 ```
+
+- **Later wins per property.** Breakpoint blocks merge per property too, each on its own; they don't replace each other.
+- **A later shorthand removes the longhands it covers.** `{ paddingLeft: '8' }` followed by `{ padding: '0' }` leaves only `padding`. This covers `margin`, `padding` and their `Inline` / `Block` variants, `gap`, `overflow`, `flex` (grow, shrink, basis) and `border` (sides and color, not the radius). Longhands that only your own rules define are not removed.
+- **A later longhand keeps the earlier shorthand.** In the default preset, the generated CSS puts the narrower property last, so it wins.
+- **`undefined` keeps the earlier value, `false` and `null` remove it.** On a shorthand they remove the covered longhands as well. Note that `isOpen && 'flex'` removes the earlier value when `isOpen` is `false`; write `isOpen ? 'flex' : undefined` to keep it.
+- **Falsy declarations are skipped.**
 
 In development, `css()` validates keys against the config and warns once per unknown key without emitting a class. In production the derivation runs unchecked — the type system already guards the inputs.
 
