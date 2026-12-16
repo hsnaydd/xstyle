@@ -1,17 +1,17 @@
-import { resolveConfig } from '../config/resolve-config';
 import { makeClassName, makeKey } from '../shared/class-name';
+import { createValidator } from './create-validator';
 import hyphenateStyleName from './hyphenate-style-name';
 import { mergeDeclarations } from './merge-declarations';
 
 import type { XStyleUserConfig } from '../config/types';
 import type { XStyleDeclarationFor } from '../infer/declaration';
+import type { Validator } from './create-validator';
 import type { DeclarationInput } from './merge-declarations';
 
 // This file must stay isomorphic — it ships to the browser, and the tsconfig
 // deliberately loads no DOM/Node globals. `process` may not exist at all
-// (handled in `isDevelopment`); `console` exists in every runtime we target.
+// (handled in `createDevValidator`).
 declare const process: { env: { NODE_ENV?: string } };
-declare const console: { warn: (message: string) => void };
 
 export interface XStyle<C extends XStyleUserConfig> {
   css: (
@@ -27,43 +27,26 @@ export interface XStyle<C extends XStyleUserConfig> {
 }
 
 /**
+ * Returns a validator in development and `undefined` in production.
+ *
  * Bundlers replace the exact text `process.env.NODE_ENV`, and browsers have no
  * `process`. A `typeof process` guard or `env?.` would therefore turn the checks
  * off in every browser build. Where nothing replaces it and `process` is
  * missing, the read throws and the checks stay off.
+ *
+ * Keep the comparison directly around the `createValidator` call: that is what
+ * lets bundlers remove the validator's code from production builds.
  */
-function isDevelopment(): boolean {
+function createDevValidator(config: XStyleUserConfig): Validator | undefined {
   try {
-    return process.env.NODE_ENV !== 'production';
-  } catch {
-    return false;
-  }
-}
-
-interface DevState {
-  keys: ReadonlySet<string>;
-  breakpoints: ReadonlySet<string>;
-}
-
-function buildDevState(config: XStyleUserConfig): DevState {
-  const resolved = resolveConfig(config);
-  const breakpoints = resolved.breakpoints.map(({ name }) => name);
-  const keys = new Set<string>();
-
-  for (const [styleName, { values, responsive }] of Object.entries(resolved.rules)) {
-    const ruleBreakpoints = responsive === true ? breakpoints : (responsive ?? []);
-
-    for (const value of values) {
-      const token = Array.isArray(value) ? value[0] : String(value);
-
-      keys.add(makeKey(styleName, token));
-      for (const bp of ruleBreakpoints) {
-        keys.add(makeKey(styleName, token, bp));
-      }
+    if (process.env.NODE_ENV !== 'production') {
+      return createValidator(config);
     }
+  } catch {
+    // No `process`, and no bundler replaced the variable.
   }
 
-  return { keys, breakpoints: new Set(breakpoints) };
+  return undefined;
 }
 
 /**
@@ -80,17 +63,7 @@ export function createXStyle<const C extends XStyleUserConfig>(config: C): XStyl
     hashSalt: config.hashSalt ?? '',
   } as const;
 
-  const isDev = isDevelopment();
-  let devState: DevState | null = null;
-  const warned = new Set<string>();
-
-  function warnOnce(subject: string, message: string): void {
-    if (warned.has(subject)) {
-      return;
-    }
-    warned.add(subject);
-    console.warn(`[xstyle] ${message}`);
-  }
+  const validator = createDevValidator(config);
 
   function lookupClass(property: string, value: unknown, breakpoint?: string): string | undefined {
     if (typeof value === 'undefined' || value === null || value === false) {
@@ -99,12 +72,8 @@ export function createXStyle<const C extends XStyleUserConfig>(config: C): XStyl
 
     const key = makeKey(hyphenateStyleName(property), String(value), breakpoint);
 
-    if (isDev) {
-      devState ??= buildDevState(config);
-      if (!devState.keys.has(key)) {
-        warnOnce(key, `Unknown style key "${key}" — no CSS was generated for it; skipping.`);
-        return undefined;
-      }
+    if (validator && !validator.checkKey(key)) {
+      return undefined;
     }
 
     return makeClassName(naming, key);
@@ -124,15 +93,8 @@ export function createXStyle<const C extends XStyleUserConfig>(config: C): XStyl
         if (typeof value === 'object' && !Array.isArray(value)) {
           const breakpoint = property.slice(1);
 
-          if (isDev) {
-            devState ??= buildDevState(config);
-            if (!devState.breakpoints.has(breakpoint)) {
-              warnOnce(
-                property,
-                `Unknown breakpoint block "${property}" — not in theme.breakpoints; skipping.`,
-              );
-              continue;
-            }
+          if (validator && !validator.checkBreakpoint(breakpoint)) {
+            continue;
           }
 
           for (const [innerProperty, innerValue] of Object.entries(value)) {

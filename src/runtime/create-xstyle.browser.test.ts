@@ -1,5 +1,6 @@
 import { resolve } from 'node:path';
 import { createContext, runInContext } from 'node:vm';
+import { gzipSync } from 'node:zlib';
 import { build } from 'vite';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -13,7 +14,7 @@ const ENTRY_ID = 'virtual:browser-entry';
 async function runInBrowser(nodeEnv: string, { replaceEnv = true } = {}) {
   vi.stubEnv('NODE_ENV', nodeEnv);
 
-  const runtime = resolve(import.meta.dirname, 'create-xstyle.ts');
+  const library = resolve(import.meta.dirname, '../index.ts');
   const result = await build({
     configFile: false,
     logLevel: 'silent',
@@ -30,7 +31,7 @@ async function runInBrowser(nodeEnv: string, { replaceEnv = true } = {}) {
         resolveId: (id) => (id === ENTRY_ID ? `\0${ENTRY_ID}` : undefined),
         load: (id) =>
           id === `\0${ENTRY_ID}`
-            ? `import { createXStyle } from ${JSON.stringify(runtime)};
+            ? `import { createXStyle } from ${JSON.stringify(library)};
                const { css } = createXStyle({ classNames: 'readable' });
                globalThis.classes = css({
                  display: 'flex',
@@ -73,6 +74,15 @@ describe('createXStyle without a `process` global', () => {
     expect(code).not.toContain('process.env');
     expect(classes).toBe('xs-display-flex xs-nope-1 xs-display-flex@nope');
     expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('leaves the validation and the default preset out of a production build', async () => {
+    const { code } = await runInBrowser('production');
+
+    expect(code).not.toContain('Unknown style key');
+    expect(code).not.toContain('justify-content');
+    // About 0.9 KB; with the validation code it was 3.9 KB.
+    expect(gzipSync(code).length).toBeLessThan(1024);
   });
 
   it('works without validation when nothing replaces `process.env.NODE_ENV`', async () => {

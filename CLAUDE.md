@@ -35,7 +35,7 @@ These come from the approved refactor plan (`.claude/plans/standalone-refactor.m
 - `src/shared/class-name.ts` — `makeKey` / `makeClassName` / `escapeClassName` + hashing
 - `src/infer/` — type-only: `resolve.ts` (`RulesOf`, `MergePresets`), `declaration.ts` (`XStyleDeclarationFor`, …)
 - `src/presets/` — `to-named-values.ts`, `default/` (`buildDefaultRuleGroups(theme)` → 10 named groups, flattened by `buildDefaultRules(theme)`; `presetDefault({ theme, exclude?, excludeGroups? })` drops rules/groups at value and type level; group → rules reference in `default/README.md`)
-- `src/runtime/create-xstyle.ts` — `createXStyle(config) → { css, merge }`; dev-mode key validation, prod pure. `merge-declarations.ts` — the merge rules behind `merge()` and `css([…])`, including the shorthand → longhands table (a new shorthand in the default preset needs an entry)
+- `src/runtime/create-xstyle.ts` — `createXStyle(config) → { css, merge }`; dev-mode key validation, prod pure. `create-validator.ts` — the dev-only checks, dropped from production bundles. `merge-declarations.ts` — the merge rules behind `merge()` and `css([…])`, including the shorthand → longhands table (a new shorthand in the default preset needs an entry)
 - `src/codegen/generate-css.ts` — `generateCSS(resolved)`; key-ambiguity + hash-collision detection
 - `src/node/` — `load-config.ts` (jiti discovery/eval + dependency list), `build-css.ts` (shared CLI/plugin core)
 - `src/cli.ts` (`runCli` — `build`/`watch`) + `bin/xstyle.mjs`; `src/vite.ts` (`virtual:xstyle.css` plugin)
